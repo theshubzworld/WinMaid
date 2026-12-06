@@ -1,0 +1,26 @@
+<svg width="260" height="64" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wmlLeft" x1="9" y1="13" x2="33" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBEAFE"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="wmlMid" x1="22" y1="22" x2="43" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+    <linearGradient id="wmlWing" x1="35" y1="10" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <g transform="scale(0.25)">
+    <path d="M36 74 C32 58 54 48 68 60 L108 166 C113 180 98 202 82 200 C66 198 58 184 54 168 Z" fill="url(#wmlLeft)"/>
+    <path d="M84 198 L122 104 C128 90 144 90 150 104 L182 184 C188 198 168 212 154 200 L132 146 L108 200 C102 212 80 210 84 198 Z" fill="url(#wmlMid)"/>
+    <path d="M154 198 C166 206 184 200 192 184 L230 82 C238 60 218 40 198 52 C182 62 178 82 172 104 L154 164 Z" fill="url(#wmlWing)"/>
+    <path d="M196 66 C206 58 218 66 214 80 L182 166" stroke="#EFF6FF" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+    <path d="M136 22 L145 45 L168 54 L145 63 L136 86 L127 63 L104 54 L127 45 Z" fill="#F8FAFC"/>
+    <circle cx="198" cy="204" r="10" fill="#FBBF24"/>
+  </g>
+  <text x="74" y="42" font-family="Plus Jakarta Sans, Segoe UI Variable Display, Segoe UI, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8" fill="#F1F3F5">Win<tspan fill="#3B82F6">Maid</tspan></text>
+</svg>

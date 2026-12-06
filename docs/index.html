@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WinMaid — Inspect daily. Tidy safely. Free C:.</title>
+  <meta name="description" content="Local-first Windows daily storage caretaker that explains which app creates every gigabyte in AppData, sweeps safe caches in seconds, offloads AI models to D:, and catches exact duplicates." />
+  <meta property="og:title" content="WinMaid — Inspect daily. Tidy safely. Free C:." />
+  <meta property="og:description" content="AppData X-Ray, App Cache Knowledge Guide, C: to D: AI Offloader, BLAKE2b Duplicate Hunter & 4 Cozy Studio Themes for Windows." />
+  <meta property="og:image" content="https://theshubzworld.github.io/WinMaid/assets/og-banner.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=1" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('winmaid-site-theme');
+        if (saved === 'light') saved = 'paper';
+        if (saved && ['paper', 'matcha', 'dark', 'espresso'].indexOf(saved) !== -1) {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="clapper-ribbon" aria-hidden="true"></div>
+
+  <!-- 1. Sticky Single-Line Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="./assets/mark.svg" alt="WinMaid icon" />
+        Win<span>Maid</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#themes">Themes</a>
+        <a href="#reference">Guide</a>
+        <a href="#compare">Compare</a>
+        <a href="#download">Download</a>
+        <a href="#more-apps">More Apps</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="theme-switcher" role="group" aria-label="Theme switcher">
+          <button class="theme-dot" data-set-theme="paper" title="Warm Paper" style="background:#f5f1e9"></button>
+          <button class="theme-dot" data-set-theme="matcha" title="Matcha Cream" style="background:#ecf2e9"></button>
+          <button class="theme-dot" data-set-theme="dark" title="Carbon Dark" style="background:#14161f"></button>
+          <button class="theme-dot" data-set-theme="espresso" title="Midnight Espresso" style="background:#1c1612"></button>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/theshubzworld/WinMaid" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" id="nav-download-btn" href="https://github.com/theshubzworld/WinMaid/releases/latest">Download <span class="mono" data-release-version>v1.0.0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Split Hero + Interactive Studio Monitor -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            Local-First Windows 10 / 11 · Apache 2.0
+          </div>
+          <h1>
+            Inspect daily.<br />
+            Tidy safely.<br />
+            <span class="hl">Free C:.</span>
+          </h1>
+          <p class="hero-sub">
+            WinMaid maps <code>AppData</code> in seconds, tells you in plain English which app created every gigabyte, sweeps safe caches at 32× parallel speed, offloads AI models to <code>D:</code> without deleting them, and keeps your personal folders locked safe.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" id="hero-download-btn" href="https://github.com/theshubzworld/WinMaid/releases/latest">
+              Download Installer (<span data-release-version>v1.0.0</span>)
+            </a>
+            <a class="btn btn-secondary" id="hero-portable-btn" href="https://github.com/theshubzworld/WinMaid/releases/latest">
+              Portable .exe
+            </a>
+          </div>
+
+          <div class="release-meta">
+            <span class="meta-pill" data-release-size>~81 MB · x64</span>
+            <span class="meta-pill">Zero Telemetry</span>
+            <span class="meta-pill">No Registry Snake Oil</span>
+            <span class="meta-pill">Verified Real Bytes</span>
+          </div>
+
+          <p class="smartscreen-note">
+            Free &amp; open-source (unsigned). If Windows SmartScreen asks, click <strong>More info → Run anyway</strong> or build from source.
+          </p>
+        </div>
+
+        <div class="studio-monitor" aria-label="Interactive WinMaid preview">
+          <div class="monitor-chrome">
+            <div class="traffic-lights">
+              <span style="background:#ff5f56"></span>
+              <span style="background:#ffbd2e"></span>
+              <span style="background:#27c93f"></span>
+            </div>
+            <span id="monitor-title">WINMAID · DAILY INSPECTOR</span>
+            <span class="mono" style="color:#60a5fa">REAL BYTES</span>
+          </div>
+          <div class="monitor-stage" id="monitor-stage"></div>
+          <div class="monitor-dock" role="tablist">
+            <button class="dock-btn active" data-demo-tab="inspector">Inspector</button>
+            <button class="dock-btn" data-demo-tab="knowledge">App Guide</button>
+            <button class="dock-btn" data-demo-tab="offloader">C: → D:</button>
+            <button class="dock-btn" data-demo-tab="duplicates">Duplicates</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 5-Card Metrics Strip -->
+    <section class="metrics-strip">
+      <div class="container metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val">32×</div>
+          <div class="metric-label">Parallel safe cache sweep</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">45+</div>
+          <div class="metric-label">App &amp; AI knowledge profiles</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">NTFS</div>
+          <div class="metric-label">Verified C: → D: junctions</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">BLAKE2b</div>
+          <div class="metric-label">Exact byte duplicate engine</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">0</div>
+          <div class="metric-label">Ads, accounts, or telemetry</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 6-Card Features Grid -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag">Built for Modern Windows &amp; AI Power Users</span>
+          <h2>Everything your C: drive needs in one calm daily studio</h2>
+          <p>Designed to replace scary registry cleaners and raw hex-like tree mappers with honest storage intelligence.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <span class="feature-tag">Daily Delta</span>
+            </div>
+            <h3>Daily Storage Inspector</h3>
+            <p>Snapshots your drive &amp; AppData sizes on every visit so you immediately spot what grew since yesterday.</p>
+            <ul class="feature-bullets">
+              <li>C: free-space delta since last check-in</li>
+              <li>Top growing AppData folders highlighted</li>
+              <li>Built-in native Win32 Recycle Bin inspector</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <span class="feature-tag">App Guide</span>
+            </div>
+            <h3>“Who Created This?” Map</h3>
+            <p>Never guess what an obscure AppData folder does. Every item includes creator, use case, and safe advice.</p>
+            <ul class="feature-bullets">
+              <li>Covers Claude, VS Code, Cursor, Adobe, NVIDIA &amp; more</li>
+              <li>Flags likely orphaned leftovers from uninstalled apps</li>
+              <li>Auto-discovers hidden Electron app caches</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </div>
+              <span class="feature-tag">Zero Loss</span>
+            </div>
+            <h3>C: → D: AI Cache Offloader</h3>
+            <p>Free 20–100+ GB on C: without deleting a single model. Moves caches to D: and links them seamlessly.</p>
+            <ul class="feature-bullets">
+              <li>Byte-verified copy before NTFS Junction swap</li>
+              <li>Optional <code>HF_HOME</code>, <code>OLLAMA_MODELS</code>, <code>PIP_CACHE_DIR</code></li>
+              <li>1-click rollback back to C: anytime</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </div>
+              <span class="feature-tag">BLAKE2b</span>
+            </div>
+            <h3>Categorized Duplicate Hunter</h3>
+            <p>3-stage size, partial hash, and full BLAKE2b verification catches true duplicates with zero false positives.</p>
+            <ul class="feature-bullets">
+              <li>Opt into Downloads, Pictures, OneDrive, or custom paths</li>
+              <li>Always protects at least 1 copy per group</li>
+              <li>Hard-excludes Windows, Program Files, AppData &amp; .git</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <span class="feature-tag">Hard Shield</span>
+            </div>
+            <h3>Secure Personal Folders Shield</h3>
+            <p>OneDrive, Desktop, Downloads, Documents, Pictures/Gallery, Music &amp; Videos stay locked out of cache sweeps.</p>
+            <ul class="feature-bullets">
+              <li>Enforced directly in scanner &amp; cleaner engine</li>
+              <li>1-click lock any custom AppData folder forever</li>
+              <li>D: Quarantine Vault with exact restore manifests</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <span class="feature-tag">Honest Bytes</span>
+            </div>
+            <h3>Fast Smart Sweep + Stop</h3>
+            <p>32× parallel sweep clears tens of thousands of temp &amp; browser cache blobs in seconds with live progress.</p>
+            <ul class="feature-bullets">
+              <li>Live file counter &amp; exact reclaimed bytes</li>
+              <li>Instant Stop button with partial verified report</li>
+              <li>Gracefully skips files locked by running apps</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 4 Cozy Studio Themes Showcase -->
+    <section class="section" id="themes">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag">Shubz World 4-Theme System</span>
+          <h2>Click any swatch to preview all 4 Cozy Studio Themes live</h2>
+          <p>Both the WinMaid desktop app and this website share the same Warm Paper, Matcha Cream, Carbon Dark, and Midnight Espresso palettes.</p>
+        </div>
+
+        <div class="themes-grid">
+          <div class="swatch-grid">
+            <button class="swatch-btn" data-swatch-theme="paper">
+              <div class="swatch-bar">
+                <span style="background:#fbf8f3"></span>
+                <span style="background:#ede7dd"></span>
+                <span style="background:#2563eb"></span>
+              </div>
+              <div class="swatch-name">Warm Paper</div>
+              <div class="swatch-desc">Crisp ivory daylight studio</div>
+            </button>
+
+            <button class="swatch-btn" data-swatch-theme="matcha">
+              <div class="swatch-bar">
+                <span style="background:#f5f9f3"></span>
+                <span style="background:#dfe8dc"></span>
+                <span style="background:#2563eb"></span>
+              </div>
+              <div class="swatch-name">Matcha Cream</div>
+              <div class="swatch-desc">Soft sage light comfort</div>
+            </button>
+
+            <button class="swatch-btn" data-swatch-theme="dark">
+              <div class="swatch-bar">
+                <span style="background:#0c0d12"></span>
+                <span style="background:#171a21"></span>
+                <span style="background:#3b82f6"></span>
+              </div>
+              <div class="swatch-name">Carbon Dark</div>
+              <div class="swatch-desc">High-contrast obsidian craft</div>
+            </button>
+
+            <button class="swatch-btn" data-swatch-theme="espresso">
+              <div class="swatch-bar">
+                <span style="background:#130f0c"></span>
+                <span style="background:#241e1a"></span>
+                <span style="background:#60a5fa"></span>
+              </div>
+              <div class="swatch-name">Midnight Espresso</div>
+              <div class="swatch-desc">Warm roasted late-night dark</div>
+            </button>
+          </div>
+
+          <div class="showcase-card">
+            <img src="./assets/og-banner.png" alt="WinMaid Daily Inspector preview banner" />
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:800;font-size:0.96rem">Electric Cobalt (#2563EB) Suite Accent</div>
+                <div style="font-size:0.82rem;color:var(--ink-2)">Pure transparent Origami W-Sweep desktop icon — zero square tile box.</div>
+              </div>
+              <span class="meta-pill">4 Live Themes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Tabbed Cache & Safety Guide -->
+    <section class="section" id="reference">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag">Transparent Rulebook</span>
+          <h2>Exactly what WinMaid sweeps, offloads, and protects</h2>
+          <p>Zero black boxes. Every path is inspected with plain-English creator &amp; impact explanations.</p>
+        </div>
+
+        <div class="shortcut-panel">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-ref-tab="safe">Safe Daily Sweeps</button>
+            <button class="tab-btn" data-ref-tab="ai">AI &amp; Dev Offloads (C: → D:)</button>
+            <button class="tab-btn" data-ref-tab="shield">Protected Secure Shield</button>
+          </div>
+          <div class="ref-grid" id="ref-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Comparison Table -->
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag">Honest Comparison</span>
+          <h2>How WinMaid compares to legacy Windows tools</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="col-wm">WinMaid</th>
+                <th>CCleaner</th>
+                <th>WizTree</th>
+                <th>Disk Cleanup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Plain-English App Cache Guide (Creator &amp; Use Case)</td>
+                <td class="col-wm">Yes (45+ apps)</td>
+                <td>No</td>
+                <td>No</td>
+                <td>Basic OS only</td>
+              </tr>
+              <tr>
+                <td>C: → D: AI Model &amp; Cache Offloader (NTFS Junction)</td>
+                <td class="col-wm">Yes + 1-Click Rollback</td>
+                <td>No</td>
+                <td>No</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Daily Growth Snapshot Delta</td>
+                <td class="col-wm">Yes</td>
+                <td>No</td>
+                <td>Manual export</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Categorized Exact Duplicate Hunter (BLAKE2b)</td>
+                <td class="col-wm">Yes + D: Quarantine</td>
+                <td>Basic</td>
+                <td>No</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Personal Folders Secure Shield (OneDrive/Downloads/etc.)</td>
+                <td class="col-wm">Locked ON by default</td>
+                <td>No</td>
+                <td>Manual</td>
+                <td>Downloads toggle</td>
+              </tr>
+              <tr>
+                <td>Zero Ads, Upsells, Telemetry, or Fake Registry Cleaners</td>
+                <td class="col-wm">100% Open Source</td>
+                <td>Nagware / Upsells</td>
+                <td>Freeware</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Releases + Privacy / Build From Source -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag">Windows 10 / 11 (x64)</span>
+          <h2>Download WinMaid or build straight from source</h2>
+        </div>
+
+        <div class="release-grid">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <h3 style="margin:0;font-size:1.15rem;font-weight:800">Latest GitHub Release</h3>
+              <span class="meta-pill" data-release-version>v1.0.0</span>
+            </div>
+            <p style="font-size:0.88rem;color:var(--ink-2);margin:8px 0 14px">
+              Choose the standard Windows Installer (shortcuts + clean uninstaller) or the zero-install Portable executable.
+            </p>
+
+            <div class="asset-row">
+              <div>
+                <div style="font-weight:800;font-size:0.9rem" id="installer-name">WinMaid-Setup-1.0.0.exe</div>
+                <div style="font-size:0.78rem;color:var(--ink-muted)" id="installer-meta">NSIS Windows x64 Installer</div>
+              </div>
+              <a class="btn btn-primary btn-sm" id="installer-link" href="https://github.com/theshubzworld/WinMaid/releases/latest">Download</a>
+            </div>
+
+            <div class="asset-row">
+              <div>
+                <div style="font-weight:800;font-size:0.9rem" id="portable-name">WinMaid-1.0.0-Portable.exe</div>
+                <div style="font-size:0.78rem;color:var(--ink-muted)" id="portable-meta">Standalone Portable x64</div>
+              </div>
+              <a class="btn btn-secondary btn-sm" id="portable-link" href="https://github.com/theshubzworld/WinMaid/releases/latest">Download</a>
+            </div>
+
+            <div style="margin-top:16px;font-size:0.8rem;color:var(--ink-muted)" id="release-stats">
+              Open-source Apache-2.0 release hosted on GitHub.
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 style="margin:0;font-size:1.15rem;font-weight:800">100% Local-First &amp; Auditable</h3>
+            <p style="font-size:0.88rem;color:var(--ink-2);margin:8px 0 0">
+              WinMaid makes zero network calls during scanning, cleaning, deduplicating, or offloading. Inspect the code or build your own binary in 3 commands:
+            </p>
+            <pre class="code-block">git clone https://github.com/theshubzworld/WinMaid.git
+cd WinMaid
+npm install &amp;&amp; npm run dist:win</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. More Apps by Shubz World -->
+    <section class="section" id="more-apps">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-tag">Shubz World Suite</span>
+          <h2>More local-first Windows apps by Shubz World</h2>
+          <p>Zero subscriptions, zero cloud lock-in, built for speed and daily craft.</p>
+        </div>
+
+        <div class="more-apps-stack">
+          <a class="more-app-card" href="https://theshubzworld.github.io/SliceRing/" target="_blank" rel="noopener">
+            <img src="./assets/SliceRing-Icon.png" alt="SliceRing icon" />
+            <div>
+              <div class="more-app-title">SliceRing <span class="meta-pill">Teal</span></div>
+              <div class="more-app-desc">Hold. Spin. Done. Instant radial cursor ring for Windows file compression, conversion &amp; actions.</div>
+            </div>
+          </a>
+
+          <a class="more-app-card" href="https://theshubzworld.github.io/ShutDaCut/" target="_blank" rel="noopener">
+            <img src="./assets/shutdacut-icon-128.png" alt="ShutDaCut icon" />
+            <div>
+              <div class="more-app-title">ShutDaCut <span class="meta-pill">Orange</span></div>
+              <div class="more-app-desc">Cut. Caption. Grade. Upscale. Free local-first 60fps AI video editor with Whisper lyrics &amp; NVENC.</div>
+            </div>
+          </a>
+
+          <a class="more-app-card" href="https://theshubzworld.github.io/RecordME/" target="_blank" rel="noopener">
+            <img src="./assets/recordme-icon-128.png" alt="Recordme icon" />
+            <div>
+              <div class="more-app-title">Recordme <span class="meta-pill">Coral</span></div>
+              <div class="more-app-desc">Record. Snap. Annotate. Extract text. Fast local Windows screen recorder, annotator &amp; offline OCR.</div>
+            </div>
+          </a>
+
+          <a class="more-app-card" href="https://theshubzworld.github.io/OwliO/" target="_blank" rel="noopener">
+            <img src="./assets/owlio-icon-128.png" alt="Owlio icon" />
+            <div>
+              <div class="more-app-title">Owlio <span class="meta-pill">Plum</span></div>
+              <div class="more-app-desc">Speak naturally. Watch it appear anywhere. Ultra-fast, context-aware AI voice dictation for Windows.</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Bottom CTA Banner -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2 style="margin:0 0 6px;font-size:1.7rem;font-weight:800;letter-spacing:-0.03em">Ready to give your C: drive room to breathe?</h2>
+            <p style="margin:0;color:var(--ink-2);font-size:0.95rem">Inspect daily, understand every app cache, and keep your personal files locked safe.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <a class="btn btn-primary" id="footer-download-btn" href="https://github.com/theshubzworld/WinMaid/releases/latest">Download WinMaid</a>
+            <a class="btn btn-coffee" href="https://buymeacoffee.com/shubzworld" target="_blank" rel="noopener">Buy Me a Coffee</a>
+            <a class="btn btn-secondary" href="https://github.com/theshubzworld/WinMaid" target="_blank" rel="noopener">Star on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Maker Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="maker-row">
+        <img class="maker-avatar" src="https://avatars.githubusercontent.com/u/176368083?v=4&s=64" alt="Shubz World avatar" />
+        <div>
+          <div style="font-weight:800;font-size:0.92rem">WinMaid by Shubz World</div>
+          <div style="font-size:0.78rem;color:var(--ink-muted)">
+            Open source under <a href="https://github.com/theshubzworld/WinMaid/blob/main/LICENSE" target="_blank" rel="noopener" style="text-decoration:underline">Apache 2.0</a> · Local-first Windows craft
+          </div>
+        </div>
+      </div>
+
+      <div class="social-pills">
+        <a class="social-pill coffee" href="https://buymeacoffee.com/shubzworld" target="_blank" rel="noopener">Buy Me a Coffee</a>
+        <a class="social-pill" href="https://theinstadna.com" target="_blank" rel="noopener">theinstadna.com</a>
+        <a class="social-pill" href="https://github.com/theshubzworld" target="_blank" rel="noopener">@theshubzworld</a>
+        <a class="social-pill" href="https://instagram.com/theinstadna" target="_blank" rel="noopener">@theinstadna</a>
+        <a class="social-pill" href="https://instagram.com/shubz.ai.labs" target="_blank" rel="noopener">@shubz.ai.labs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js?v=1"></script>
+</body>
+</html>

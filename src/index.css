@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   WINMAID — SHUBZ WORLD 4 COZY STUDIO THEMES
+   Carbon Dark · Midnight Espresso · Warm Paper · Matcha Cream
+   Brand Accent: Electric Cobalt (#2563EB light / #3B82F6 dark)
+   ============================================================================ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --c-950: 8 9 11;        /* #08090B Deep Well */
+  --c-900: 12 13 16;      /* #0C0D10 Chrome / Sidebar */
+  --c-850: 17 19 24;      /* #111318 Docked Panels */
+  --c-800: 23 26 33;      /* #171A21 Elevated Cards */
+  --c-750: 30 34 43;      /* #1E222B Hover / Active Surface */
+  --c-700: 39 44 55;      /* #272C37 Tracks */
+  --c-600: 54 60 74;      /* #363C4A Strong Dividers */
+
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f1f3f5;
+  --ink-2: #a0a7b5;
+  --ink-muted: #6c7484;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(59, 130, 246, 0.34);
+
+  --safe-fg: #34d399;
+  --safe-bg: rgba(16, 185, 129, 0.13);
+  --safe-bd: rgba(16, 185, 129, 0.30);
+
+  --warn-fg: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.13);
+  --warn-bd: rgba(245, 158, 11, 0.30);
+
+  --danger-fg: #fb7185;
+  --danger-bg: rgba(244, 63, 94, 0.13);
+  --danger-bd: rgba(244, 63, 94, 0.30);
+
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --ambient-glow: radial-gradient(ellipse 65% 40% at 24% -10%, rgba(59, 130, 246, 0.12), transparent 70%);
+}
+
+[data-theme='espresso'] {
+  color-scheme: dark;
+  --c-950: 14 11 10;      /* #0E0B0A Deep Roasted Well */
+  --c-900: 20 17 15;      /* #14110F Warm Espresso Chrome */
+  --c-850: 27 23 20;      /* #1B1714 Cozy Panels */
+  --c-800: 36 30 26;      /* #241E1A Elevated Cards */
+  --c-750: 46 38 33;      /* #2E2621 Hover / Active */
+  --c-700: 58 49 42;      /* #3A312A Tracks */
+  --c-600: 76 64 55;      /* #4C4037 Strong Dividers */
+
+  --hairline: rgba(255, 236, 214, 0.09);
+  --hairline-strong: rgba(255, 236, 214, 0.17);
+  --ink: #f6efe8;
+  --ink-2: #b9aba0;
+  --ink-muted: #86786c;
+
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-ink: #0b1120;
+  --accent-soft: rgba(96, 165, 250, 0.15);
+  --accent-border: rgba(96, 165, 250, 0.34);
+
+  --safe-fg: #34d399;
+  --safe-bg: rgba(16, 185, 129, 0.14);
+  --safe-bd: rgba(16, 185, 129, 0.30);
+
+  --warn-fg: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-bd: rgba(245, 158, 11, 0.30);
+
+  --danger-fg: #fb7185;
+  --danger-bg: rgba(244, 63, 94, 0.14);
+  --danger-bd: rgba(244, 63, 94, 0.30);
+
+  --scroll-thumb: rgba(255, 236, 214, 0.18);
+  --ambient-glow: radial-gradient(ellipse 65% 40% at 24% -10%, rgba(96, 165, 250, 0.10), transparent 70%);
+}
+
+[data-theme='paper'],
+[data-theme='light'] {
+  color-scheme: light;
+  --c-950: 235 230 220;   /* #EBE6DC Warm Recessed Well */
+  --c-900: 245 241 233;   /* #F5F1E9 Warm Paper Chrome */
+  --c-850: 251 248 243;   /* #FBF8F3 Cozy Ivory Panels */
+  --c-800: 255 254 251;   /* #FFFEFB Crisp Paper Cards */
+  --c-750: 237 231 221;   /* #EDE7DD Active / Hover */
+  --c-700: 218 210 198;   /* #DAD2C6 Tracks */
+  --c-600: 192 183 169;   /* #C0B7A9 Strong Dividers */
+
+  --hairline: rgba(24, 25, 32, 0.10);
+  --hairline-strong: rgba(24, 25, 32, 0.18);
+  --ink: #181920;
+  --ink-2: #4b4945;
+  --ink-muted: #78736b;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-border: rgba(37, 99, 235, 0.28);
+
+  --safe-fg: #047857;
+  --safe-bg: rgba(5, 150, 105, 0.10);
+  --safe-bd: rgba(5, 150, 105, 0.26);
+
+  --warn-fg: #b45309;
+  --warn-bg: rgba(217, 119, 6, 0.11);
+  --warn-bd: rgba(217, 119, 6, 0.28);
+
+  --danger-fg: #be123c;
+  --danger-bg: rgba(225, 29, 72, 0.10);
+  --danger-bd: rgba(225, 29, 72, 0.26);
+
+  --scroll-thumb: rgba(24, 25, 32, 0.20);
+  --ambient-glow: radial-gradient(ellipse 65% 40% at 24% -10%, rgba(37, 99, 235, 0.06), transparent 70%);
+}
+
+[data-theme='matcha'] {
+  color-scheme: light;
+  --c-950: 223 232 220;   /* #DFE8DC Soft Sage Well */
+  --c-900: 236 242 233;   /* #ECF2E9 Matcha Chrome */
+  --c-850: 245 249 243;   /* #F5F9F3 Matcha Cream Panels */
+  --c-800: 253 255 252;   /* #FDFFFC Crisp Cards */
+  --c-750: 226 236 222;   /* #E2ECDE Active / Hover */
+  --c-700: 201 214 196;   /* #C9D6C4 Tracks */
+  --c-600: 173 189 167;   /* #ADBDA7 Strong Dividers */
+
+  --hairline: rgba(20, 36, 24, 0.10);
+  --hairline-strong: rgba(20, 36, 24, 0.18);
+  --ink: #152118;
+  --ink-2: #3f5344;
+  --ink-muted: #667b6b;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-border: rgba(37, 99, 235, 0.28);
+
+  --safe-fg: #047857;
+  --safe-bg: rgba(5, 150, 105, 0.11);
+  --safe-bd: rgba(5, 150, 105, 0.26);
+
+  --warn-fg: #b45309;
+  --warn-bg: rgba(217, 119, 6, 0.11);
+  --warn-bd: rgba(217, 119, 6, 0.28);
+
+  --danger-fg: #be123c;
+  --danger-bg: rgba(225, 29, 72, 0.10);
+  --danger-bd: rgba(225, 29, 72, 0.26);
+
+  --scroll-thumb: rgba(20, 36, 24, 0.20);
+  --ambient-glow: radial-gradient(ellipse 65% 40% at 24% -10%, rgba(37, 99, 235, 0.06), transparent 70%);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--hairline);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Plus Jakarta Sans", "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--c-950));
+    color: var(--ink);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.wm-well {
+  background-color: rgb(var(--c-950));
+  background-image: var(--ambient-glow);
+}
+
+.wm-chrome {
+  background-color: rgb(var(--c-900));
+}
+
+.wm-panel {
+  background-color: rgb(var(--c-850));
+}
+
+.wm-card {
+  background-color: rgb(var(--c-800));
+}
+
+.wm-hover:hover {
+  background-color: rgb(var(--c-750));
+}
+
+.wm-track {
+  background-color: rgb(var(--c-700));
+}
+
+.wm-ink {
+  color: var(--ink);
+}
+
+.wm-ink-2 {
+  color: var(--ink-2);
+}
+
+.wm-muted {
+  color: var(--ink-muted);
+}
+
+.wm-border {
+  border-color: var(--hairline);
+}
+
+.wm-border-strong {
+  border-color: var(--hairline-strong);
+}
+
+.wm-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wm-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.wm-pill-accent {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.wm-pill-safe {
+  background-color: var(--safe-bg);
+  color: var(--safe-fg);
+  border-color: var(--safe-bd);
+}
+
+.wm-pill-warn {
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
+  border-color: var(--warn-bd);
+}
+
+.wm-pill-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-fg);
+  border-color: var(--danger-bd);
+}
+
+/* Thin studio scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+}

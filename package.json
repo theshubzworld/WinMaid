@@ -1,0 +1,98 @@
+{
+  "name": "winmaid",
+  "version": "1.0.0",
+  "description": "WinMaid — Local-first Windows daily storage inspector, AppData cache guide, AI offloader & safe cleaner",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Shubz World",
+    "url": "https://github.com/theshubzworld"
+  },
+  "homepage": "https://theshubzworld.github.io/WinMaid/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theshubzworld/WinMaid.git"
+  },
+  "bugs": {
+    "url": "https://github.com/theshubzworld/WinMaid/issues"
+  },
+  "funding": "https://buymeacoffee.com/shubzworld",
+  "main": "dist-electron/electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.electron.json && electron .\"",
+    "build:renderer": "vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build": "npm run build:renderer && npm run build:electron",
+    "dist:win": "npm run build && electron-builder --win nsis portable",
+    "dist:dir": "npm run build && electron-builder --win --dir"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^34.2.0",
+    "electron-builder": "^25.1.8",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.winmaid.studio",
+    "productName": "WinMaid",
+    "copyright": "Copyright © 2026 Shubz World",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "public/icons/**/*",
+      "build/winmaid-icon.png",
+      "build/winmaid.ico"
+    ],
+    "asarUnpack": [
+      "dist/icons/**/*",
+      "public/icons/**/*",
+      "build/winmaid-icon.png",
+      "build/winmaid.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/winmaid.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WinMaid",
+      "installerIcon": "build/winmaid.ico",
+      "uninstallerIcon": "build/winmaid.ico",
+      "installerHeaderIcon": "build/winmaid.ico",
+      "artifactName": "WinMaid-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "WinMaid-${version}-Portable.${ext}"
+    }
+  }
+}
