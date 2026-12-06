@@ -14,12 +14,15 @@ import {
   TrendingUp,
   ArrowRightLeft,
   BookOpen,
+  ListChecks,
+  Gauge,
 } from 'lucide-react';
 import type {
   CleanMode,
   CleanTarget,
   FullScanResult,
   NavTab,
+  PlaybookStep,
   ScanProgressEvent,
 } from '../../shared/types';
 import {
@@ -109,6 +112,33 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const topAppData = scan.appDataFolders.slice(0, 10);
   const maxAppDataSize = topAppData[0]?.sizeBytes || 1;
   const delta = scan.dailyDelta;
+
+  const handlePlaybookAction = (step: PlaybookStep) => {
+    if (step.actionKind === 'safe_sweep') onRunSafeClean();
+    else if (step.actionKind === 'empty_bin') onEmptyRecycleBin();
+    else if (step.actionKind === 'nav_relocator') onNavigate('relocator');
+    else if (step.actionKind === 'nav_giants') onNavigate('giants');
+    else onNavigate('appdata');
+  };
+
+  // Build crisp SVG polyline points for C: free space history sparkline
+  const sparkPoints = (() => {
+    const pts = delta.snapshotHistory;
+    if (pts.length < 2) return null;
+    const vals = pts.map((p) => p.cDriveFreeBytes);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const span = Math.max(1, max - min);
+    return pts
+      .map((p, i) => {
+        const x = (i / (pts.length - 1)) * 220;
+        const y = 34 - ((p.cDriveFreeBytes - min) / span) * 26;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+  })();
+
+  const playbookTotalBytes = scan.playbook.reduce((a, b) => a + b.potentialBytes, 0);
 
   return (
     <div className="w-full p-5 space-y-5">
@@ -215,6 +245,55 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         )}
 
+        {/* FULL C: MACRO STORAGE BAR ("WHERE ALL OF C: GOES") */}
+        {scan.macroMap.length > 0 && (
+          <div className="p-3.5 rounded-xl wm-card border wm-border space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold wm-ink flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                Complete C: Macro Storage Map
+              </span>
+              <button
+                onClick={() => onNavigate('giants')}
+                className="text-[11px] font-semibold cursor-pointer flex items-center gap-1"
+                style={{ color: 'var(--accent)' }}
+              >
+                Inspect Hidden Giants <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="h-3 rounded-full wm-track overflow-hidden flex gap-0.5">
+              {scan.macroMap.map((seg) => (
+                <div
+                  key={seg.id}
+                  style={{
+                    width: `${Math.max(1.5, seg.percentOfUsed)}%`,
+                    backgroundColor: seg.colorVar,
+                  }}
+                  title={`${seg.label}: ${formatBytes(seg.sizeBytes, 1)} (${seg.percentOfUsed}%)`}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
+              {scan.macroMap.map((seg) => (
+                <div
+                  key={seg.id}
+                  className="inline-flex items-center gap-1.5"
+                  title={seg.description}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: seg.colorVar }}
+                  />
+                  <span className="wm-ink-2 font-medium">{seg.label}</span>
+                  <span className="wm-ink font-bold tabular-nums">
+                    {formatBytes(seg.sizeBytes, 1)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* 4 FULL-WIDTH KPI TILES */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
           <button
@@ -297,6 +376,60 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </button>
         </div>
       </section>
+
+      {/* SMART ACTION PLAYBOOK ("YOUR TOP MOVES TODAY") */}
+      {scan.playbook.length > 0 && (
+        <section className="rounded-2xl wm-panel border wm-border p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ListChecks className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+              <h2 className="text-sm font-bold wm-ink">Smart Daily Playbook</h2>
+              <span className="text-[11px] wm-muted">
+                Prioritized moves ranked by space gained &amp; safety
+              </span>
+            </div>
+            <span className="text-xs font-bold tabular-nums wm-pill-safe border px-2.5 py-0.5 rounded-full">
+              Up to +{formatBytes(playbookTotalBytes, 1)} reclaimable
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            {scan.playbook.map((step, idx) => (
+              <div
+                key={step.id}
+                className="p-3.5 rounded-xl wm-card border wm-border flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full wm-pill-accent border">
+                      Step {idx + 1} · {step.riskLabel}
+                    </span>
+                    <span
+                      className="text-xs font-bold tabular-nums"
+                      style={{ color: 'var(--safe-fg)' }}
+                    >
+                      +{formatBytes(step.potentialBytes, 1)}
+                    </span>
+                  </div>
+                  <div className="text-[13px] font-bold wm-ink pt-0.5">{step.title}</div>
+                  <p className="text-[11px] wm-ink-2 leading-relaxed">{step.detail}</p>
+                </div>
+
+                <button
+                  onClick={() => handlePlaybookAction(step)}
+                  disabled={
+                    (step.actionKind === 'safe_sweep' && isCleaning) ||
+                    (step.actionKind === 'empty_bin' && isEmptyingBin)
+                  }
+                  className="w-full py-1.5 px-3 rounded-lg wm-panel wm-hover border wm-border text-[11px] font-semibold wm-ink transition cursor-pointer disabled:opacity-40"
+                >
+                  {step.actionLabel}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* MAIN FULL-WIDTH BENTO STUDIO GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -391,6 +524,59 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 );
               })}
             </div>
+          </section>
+
+          {/* C: Space Runway & Snapshot Trend Sparkline */}
+          <section className="rounded-2xl wm-panel border wm-border p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold wm-ink">
+                <Gauge className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                <span>C: Space Runway</span>
+              </div>
+              <span className="text-[10px] wm-muted tabular-nums">
+                {delta.snapshotHistory.length} check-in{delta.snapshotHistory.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+
+            {delta.avgDailyGrowthBytes !== null ? (
+              <div className="space-y-1">
+                <div className="text-sm font-bold wm-ink tabular-nums">
+                  {delta.runwayDaysToLow !== null
+                    ? `~${delta.runwayDaysToLow} days until C: < 10 GB`
+                    : delta.avgDailyGrowthBytes <= 0
+                      ? 'Healthy — C: free space is stable or growing'
+                      : 'Stable runway (> 60 days)'}
+                </div>
+                <div className="text-[11px] wm-ink-2 tabular-nums">
+                  Avg daily change:{' '}
+                  <strong>{formatSignedBytes(-delta.avgDailyGrowthBytes, 1)}/day</strong>
+                </div>
+              </div>
+            ) : (
+              <div className="text-[11px] wm-ink-2 leading-relaxed">
+                Baseline captured today. Open WinMaid again after 6+ hours to unlock your live
+                daily growth rate and C: runway forecast.
+              </div>
+            )}
+
+            {sparkPoints && (
+              <div className="pt-1">
+                <svg viewBox="0 0 220 40" className="w-full h-10 overflow-visible">
+                  <polyline
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    points={sparkPoints}
+                  />
+                </svg>
+                <div className="flex justify-between text-[10px] wm-muted">
+                  <span>Earlier check-ins</span>
+                  <span>Today</span>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Smart Recommendations stacked cleanly in left rail */}

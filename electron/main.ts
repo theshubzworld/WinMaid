@@ -6,6 +6,7 @@ import type {
   CleanMode,
   CleanTarget,
   DuplicateScanOptions,
+  HiddenGiantItem,
 } from '../shared/types';
 import {
   cancelActiveClean,
@@ -16,6 +17,7 @@ import {
 } from './engine/cleaner';
 import { getDrivesInfo } from './engine/drives';
 import { getUserFolderPresets, scanExactDuplicates } from './engine/duplicates';
+import { runHiddenGiantAction } from './engine/hiddenGiants';
 import { emptyWindowsRecycleBin, getRecycleBinStats } from './engine/recycleBin';
 import {
   getRelocationCandidates,
@@ -145,6 +147,16 @@ ipcMain.handle('system:recycle-bin', async () => {
 ipcMain.handle('system:empty-recycle-bin', async () => {
   return emptyWindowsRecycleBin();
 });
+
+ipcMain.handle(
+  'system:run-giant-action',
+  async (
+    _ev,
+    payload: { actionType: HiddenGiantItem['actionType']; targetPath?: string },
+  ) => {
+    return runHiddenGiantAction(payload.actionType, payload.targetPath);
+  },
+);
 
 ipcMain.handle('system:open-path', async (_ev, targetPath: string) => {
   try {

@@ -5,12 +5,15 @@ import type {
   DailyDeltaSummary,
   DailyGrowingFolder,
   FullScanResult,
+  PlaybookStep,
   ScanItem,
   ScanProgressEvent,
   SmartRecommendation,
 } from '../../shared/types';
 import { resolveAppKnowledge } from './appKnowledge';
 import { getDrivesInfo } from './drives';
+import { inspectHiddenGiants } from './hiddenGiants';
+import { buildCDriveMacroMap } from './macroMap';
 import { getRecycleBinStats } from './recycleBin';
 import {
   getPersonalFolderRoots,
@@ -415,7 +418,7 @@ export async function runFullSystemScan(
     .sort((a, b) => b.sizeBytes - a.sizeBytes);
 
   // Add notable Ghost AppData folders (> 25 MB) into Review items so user sees them in one place
-  onProgress?.({ phase: 'ghosts', message: 'Computing smart storage recommendations...', percent: 94 });
+  onProgress?.({ phase: 'ghosts', message: 'Mapping C: Macro Storage & Windows Hidden Giants...', percent: 91 });
   for (const f of appDataFolders) {
     if (f.status === 'ghost' && f.sizeBytes >= 25 * 1024 * 1024) {
       items.push({
@@ -470,6 +473,73 @@ export async function runFullSystemScan(
   const sysDrive = drives.find((d) => d.isSystem) || drives[0];
   const secondaryDrive = drives.find((d) => !d.isSystem && d.freeBytes > 20 * 1024 ** 3);
 
+  // Inspect Windows Hidden Giants & Full C: Macro Breakdown
+  const giantsResult = await inspectHiddenGiants();
+  const macroMap = await buildCDriveMacroMap({
+    sysDrive,
+    appDataTotalBytes,
+    systemFilesBytes: giantsResult.systemFilesBytes,
+    vhdxBytes: giantsResult.vhdxBytes,
+  });
+
+  // Build prioritized Smart Action Playbook (Top moves ranked by GB & safety)
+  const playbook: PlaybookStep[] = [];
+  if (safeBytes >= 50 * 1024 ** 2) {
+    playbook.push({
+      id: 'play-safe-sweep',
+      priority: 1,
+      title: 'Run Daily Safe Sweep',
+      detail: 'Clears disposable Temp, Browser, Electron & GPU caches at 32× parallel speed.',
+      potentialBytes: safeBytes,
+      riskLabel: 'Zero Risk',
+      actionKind: 'safe_sweep',
+      actionLabel: 'Sweep Now',
+    });
+  }
+  if (recycleBin.sizeBytes >= 50 * 1024 ** 2) {
+    playbook.push({
+      id: 'play-recycle-bin',
+      priority: 2,
+      title: 'Empty Windows Recycle Bin',
+      detail: `${recycleBin.itemCount.toLocaleString()} recycled items still occupy C: space.`,
+      potentialBytes: recycleBin.sizeBytes,
+      riskLabel: 'Zero Risk',
+      actionKind: 'empty_bin',
+      actionLabel: 'Empty Bin',
+    });
+  }
+  const heavyAppDataOffload = appDataFolders
+    .filter((f) => f.relocatable && !f.isJunction)
+    .reduce((a, b) => a + b.sizeBytes, 0);
+  const totalOffloadPotential = Math.max(relocatableBytes, heavyAppDataOffload);
+  if (totalOffloadPotential >= 500 * 1024 ** 2 && secondaryDrive) {
+    playbook.push({
+      id: 'play-offload',
+      priority: 3,
+      title: `Offload AI & Heavy AppData to ${secondaryDrive.letter}:`,
+      detail: 'Move multi-GB models & caches via verified NTFS Junctions — keep everything working.',
+      potentialBytes: totalOffloadPotential,
+      riskLabel: 'Zero Data Loss',
+      actionKind: 'nav_relocator',
+      actionLabel: `Open ${sysDrive?.letter || 'C'}: → ${secondaryDrive.letter}:`,
+    });
+  }
+  const reclaimableGiantsBytes = giantsResult.items
+    .filter((g) => g.actionType === 'disable_hibernate' || g.actionType === 'compact_vhdx' || g.actionType === 'dism_cleanup')
+    .reduce((sum, g) => sum + (g.actionType === 'disable_hibernate' ? g.sizeBytes : Math.round(g.sizeBytes * 0.25)), 0);
+  if (reclaimableGiantsBytes >= 1024 ** 3) {
+    playbook.push({
+      id: 'play-giants',
+      priority: 4,
+      title: 'Shrink Windows Hidden Giants',
+      detail: 'Use official Microsoft tools for hiberfil.sys, WinSxS DISM, or WSL2/Docker .vhdx compaction.',
+      potentialBytes: reclaimableGiantsBytes,
+      riskLabel: 'Official OS Tool',
+      actionKind: 'nav_giants',
+      actionLabel: 'Inspect Giants',
+    });
+  }
+
   if (sysDrive && (sysDrive.percentUsed >= 88 || sysDrive.freeBytes < 25 * 1024 ** 3)) {
     recommendations.push({
       id: 'rec-low-c',
@@ -508,17 +578,55 @@ export async function runFullSystemScan(
     });
   }
 
-  // Compute Daily Snapshot Delta against previous scan
+  // Compute Daily Snapshot Delta, 7d/30d History & C: Space Runway Forecast
   const prevSnap = vaultState.snapshots[0];
   const currentFolderSizes: Record<string, number> = {};
   for (const f of appDataFolders) {
     currentFolderSizes[f.path.toLowerCase()] = f.sizeBytes;
   }
 
+  const nowTs = Date.now();
+  const currentFree = sysDrive?.freeBytes ?? 0;
+  const combinedHistory = [
+    ...vaultState.snapshots
+      .slice(0, 29)
+      .reverse()
+      .map((s) => ({
+        timestamp: s.timestamp,
+        cDriveFreeBytes: s.cDriveFreeBytes,
+        appDataTotalBytes: s.appDataTotalBytes,
+      })),
+    {
+      timestamp: nowTs,
+      cDriveFreeBytes: currentFree,
+      appDataTotalBytes,
+    },
+  ];
+
+  // Compute real daily growth rate only when we have snapshots spanning >= 6 hours
+  let avgDailyGrowthBytes: number | null = null;
+  let runwayDaysToLow: number | null = null;
+  const oldestForRate = vaultState.snapshots[Math.min(vaultState.snapshots.length - 1, 13)];
+  if (oldestForRate) {
+    const spanDays = (nowTs - oldestForRate.timestamp) / 86_400_000;
+    if (spanDays >= 0.25) {
+      // Positive means C: free space is shrinking (storage is growing)
+      const freeLost = oldestForRate.cDriveFreeBytes - currentFree;
+      avgDailyGrowthBytes = Math.round(freeLost / spanDays);
+      const lowThreshold = 10 * 1024 ** 3;
+      if (avgDailyGrowthBytes > 50 * 1024 ** 2 && currentFree > lowThreshold) {
+        runwayDaysToLow = Math.max(1, Math.round((currentFree - lowThreshold) / avgDailyGrowthBytes));
+      }
+    }
+  }
+
   let dailyDelta: DailyDeltaSummary = {
     hasPrevious: false,
     cDriveFreeDeltaBytes: 0,
     appDataDeltaBytes: 0,
+    avgDailyGrowthBytes,
+    runwayDaysToLow,
+    snapshotHistory: combinedHistory,
     topGrowingFolders: [],
   };
 
@@ -543,8 +651,11 @@ export async function runFullSystemScan(
     dailyDelta = {
       hasPrevious: true,
       previousScanAt: prevSnap.timestamp,
-      cDriveFreeDeltaBytes: (sysDrive?.freeBytes ?? 0) - prevSnap.cDriveFreeBytes,
+      cDriveFreeDeltaBytes: currentFree - prevSnap.cDriveFreeBytes,
       appDataDeltaBytes: appDataTotalBytes - prevSnap.appDataTotalBytes,
+      avgDailyGrowthBytes,
+      runwayDaysToLow,
+      snapshotHistory: combinedHistory,
       topGrowingFolders: growing.slice(0, 5),
     };
   }
@@ -552,8 +663,8 @@ export async function runFullSystemScan(
   // Persist lightweight snapshot for Daily Inspector tracking
   try {
     await recordScanSnapshot({
-      timestamp: Date.now(),
-      cDriveFreeBytes: sysDrive?.freeBytes ?? 0,
+      timestamp: nowTs,
+      cDriveFreeBytes: currentFree,
       appDataTotalBytes,
       folderSizes: currentFolderSizes,
     });
@@ -564,11 +675,14 @@ export async function runFullSystemScan(
   onProgress?.({ phase: 'done', message: 'Scan complete', percent: 100 });
 
   return {
-    scannedAt: Date.now(),
+    scannedAt: nowTs,
     durationMs: Date.now() - startedAt,
     drives,
     recycleBin,
     dailyDelta,
+    macroMap,
+    hiddenGiants: giantsResult.items,
+    playbook,
     items,
     appDataFolders,
     totals: {

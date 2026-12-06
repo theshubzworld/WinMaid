@@ -26,7 +26,10 @@ Legacy Windows cleaners push scareware and risky "registry fixes" while ignoring
 
 | Capability | What WinMaid Does |
 |---|---|
-| **Daily Inspector & Growth Delta** | Saves lightweight snapshots on every check-in so you see exactly how much `C:` changed since yesterday and **which apps grew the most**. |
+| **Daily Inspector, Sparkline & Runway Forecast** | Saves snapshots on every check-in, plots a **C: free-space trend sparkline**, predicts your **C: space runway** (days until `< 10 GB`), and highlights which apps grew the most. |
+| **Complete C: Macro Storage Map** | Shows where 100% of `C:` is going (`AppData`, `Programs`, `Windows / WinSxS`, `Personal Folders`, `Hibernate & Pagefile`, `WSL2 / Docker Disks`, and `Other`) in one segmented bar. |
+| **Smart Daily Playbook** | Prioritized step-by-step action checklist ranked by highest GB saved × lowest risk (*Sweep Safe Caches → Empty Recycle Bin → Offload to D: → Shrink Hidden Giants*). |
+| **Windows Hidden Giants Analyzer** | Measures real sizes of `C:\hiberfil.sys`, `C:\Windows\WinSxS`, `WSL2 / Docker .vhdx`, and `C:\pagefile.sys` — and launches only official Microsoft tools (`powercfg /h off`, `DISM /StartComponentCleanup`, `diskpart compact vdisk`). |
 | **App Cache Knowledge Guide** | Explains **who created each folder**, **why it exists (use case)**, **how fast it grows**, and the **safe verdict** (*Sweep Daily*, *Sweep Sub-Caches Only*, *Move to D:*, or *Keep Core*). |
 | **32× Parallel Smart Sweep** | Sweeps disposable Green-tier caches (`Temp`, Chrome/Edge/Brave caches, VS Code/Discord/Slack/Cursor Electron caches, NVIDIA/DirectX shaders) in seconds and frees `C:` immediately. |
 | **C: → D: AI & Cache Offloader** | Copies multi-GB AI models & dev caches (HuggingFace, Ollama, Conda, pip, uv, npm, Playwright) to `D:\WinMaid-Relocated`, verifies byte integrity, creates an atomic **NTFS Directory Junction** (+ optional env vars like `HF_HOME`, `OLLAMA_MODELS`, `PIP_CACHE_DIR`), and supports **1-click rollback**. |
@@ -39,8 +42,8 @@ Legacy Windows cleaners push scareware and risky "registry fixes" while ignoring
 ## Download for Windows 10 / 11 (x64)
 
 Grab the latest release from **[GitHub Releases](https://github.com/theshubzworld/WinMaid/releases/latest)**:
-- **`WinMaid-Setup-1.0.0.exe`** — Standard Windows Installer (Desktop & Start Menu shortcuts, clean uninstaller)
-- **`WinMaid-1.0.0-Portable.exe`** — Standalone portable executable (zero install required)
+- **`WinMaid-Setup-1.1.0.exe`** — Standard Windows Installer (Desktop & Start Menu shortcuts, clean uninstaller)
+- **`WinMaid-1.1.0-Portable.exe`** — Standalone portable executable (zero install required)
 
 > **Unsigned Windows SmartScreen Note:** WinMaid is free, open-source, and currently unsigned. If Windows SmartScreen prompts *"Windows protected your PC"*, click **More info → Run anyway**, or inspect and build from source below.
 
@@ -53,7 +56,7 @@ git clone https://github.com/theshubzworld/WinMaid.git
 cd WinMaid
 npm install
 npm run dev          # Launch in development mode
-npm run dist:win     # Build WinMaid-Setup-1.0.0.exe & WinMaid-1.0.0-Portable.exe
+npm run dist:win     # Build WinMaid-Setup-1.1.0.exe & WinMaid-1.1.0-Portable.exe
 ```
 
 ---

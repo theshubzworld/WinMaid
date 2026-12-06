@@ -9,6 +9,7 @@ import {
   ArchiveRestore,
   Flame,
   Sparkles,
+  HardDrive,
 } from 'lucide-react';
 import type { CleanMode, NavTab } from '../../shared/types';
 import { formatBytes } from '../lib/format';
@@ -20,6 +21,7 @@ interface SidebarProps {
   onChangeCleanMode: (mode: CleanMode) => void;
   safeBytes: number;
   relocatableBytes: number;
+  giantsBytes: number;
   duplicateBytes: number;
   quarantineCount: number;
   lifetimeReclaimedBytes: number;
@@ -34,6 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onChangeCleanMode,
   safeBytes,
   relocatableBytes,
+  giantsBytes,
   duplicateBytes,
   quarantineCount,
   lifetimeReclaimedBytes,
@@ -69,6 +72,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: ArrowRightLeft,
       badge: relocatableBytes > 0 ? formatBytes(relocatableBytes, 1) : undefined,
       badgeClass: 'wm-pill-accent',
+    },
+    {
+      id: 'giants',
+      label: 'Hidden Giants',
+      sub: 'Hibernate, WinSxS & WSL2',
+      icon: HardDrive,
+      badge: giantsBytes > 0 ? formatBytes(giantsBytes, 1) : undefined,
+      badgeClass: 'wm-pill-warn',
     },
     {
       id: 'duplicates',

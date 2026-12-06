@@ -32,7 +32,48 @@ export interface DailyDeltaSummary {
   previousScanAt?: number;
   cDriveFreeDeltaBytes: number;
   appDataDeltaBytes: number;
+  avgDailyGrowthBytes: number | null;
+  runwayDaysToLow: number | null;
+  snapshotHistory: Array<{
+    timestamp: number;
+    cDriveFreeBytes: number;
+    appDataTotalBytes: number;
+  }>;
   topGrowingFolders: DailyGrowingFolder[];
+}
+
+export interface MacroSegment {
+  id: 'appdata' | 'windows' | 'programs' | 'personal' | 'system_files' | 'wsl_docker' | 'other';
+  label: string;
+  sizeBytes: number;
+  percentOfUsed: number;
+  colorVar: string;
+  description: string;
+}
+
+export interface HiddenGiantItem {
+  id: string;
+  kind: 'hiberfil' | 'winsxs' | 'vhdx' | 'pagefile';
+  name: string;
+  path: string;
+  sizeBytes: number;
+  reclaimableHint: string;
+  explanation: string;
+  tradeoff: string;
+  actionType: 'disable_hibernate' | 'enable_hibernate' | 'dism_cleanup' | 'compact_vhdx' | 'info_only';
+  actionLabel: string;
+  requiresAdmin: boolean;
+}
+
+export interface PlaybookStep {
+  id: string;
+  priority: number;
+  title: string;
+  detail: string;
+  potentialBytes: number;
+  riskLabel: 'Zero Risk' | 'Zero Data Loss' | 'Official OS Tool';
+  actionKind: 'safe_sweep' | 'empty_bin' | 'nav_relocator' | 'nav_giants' | 'nav_appdata';
+  actionLabel: string;
 }
 
 export interface ScanSnapshot {
@@ -56,7 +97,7 @@ export type CategoryId =
 
 export type CleanMode = 'smart' | 'quarantine' | 'recycle' | 'permanent';
 
-export type NavTab = 'overview' | 'appdata' | 'relocator' | 'duplicates' | 'vault';
+export type NavTab = 'overview' | 'appdata' | 'relocator' | 'giants' | 'duplicates' | 'vault';
 
 export interface DriveInfo {
   letter: string;
@@ -137,6 +178,9 @@ export interface FullScanResult {
   drives: DriveInfo[];
   recycleBin: RecycleBinStats;
   dailyDelta: DailyDeltaSummary;
+  macroMap: MacroSegment[];
+  hiddenGiants: HiddenGiantItem[];
+  playbook: PlaybookStep[];
   items: ScanItem[];
   appDataFolders: AppDataFolderEntry[];
   totals: {

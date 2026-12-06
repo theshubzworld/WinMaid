@@ -14,6 +14,7 @@ import type {
 import { AppDataXRayView } from './components/AppDataXRayView';
 import { CleanResultModal } from './components/CleanResultModal';
 import { DuplicatesView } from './components/DuplicatesView';
+import { HiddenGiantsView } from './components/HiddenGiantsView';
 import { OverviewView } from './components/OverviewView';
 import { RelocatorView } from './components/RelocatorView';
 import { Sidebar } from './components/Sidebar';
@@ -231,6 +232,8 @@ export function App() {
 
   const sysDrive = scan?.drives.find((d) => d.isSystem) || scan?.drives[0];
   const activeQuarantineCount = vault.quarantineSessions.filter((s) => !s.restored).length;
+  const giantsTotalBytes =
+    scan?.hiddenGiants.reduce((sum, g) => sum + (g.actionType === 'info_only' ? 0 : g.sizeBytes), 0) ?? 0;
 
   return (
     <div className="h-screen w-screen flex flex-col wm-well wm-ink overflow-hidden">
@@ -295,6 +298,7 @@ export function App() {
           onChangeCleanMode={setCleanMode}
           safeBytes={scan?.totals.safeBytes ?? 0}
           relocatableBytes={scan?.totals.relocatableBytes ?? 0}
+          giantsBytes={giantsTotalBytes}
           duplicateBytes={duplicateResult?.totalReclaimableBytes ?? 0}
           quarantineCount={activeQuarantineCount}
           lifetimeReclaimedBytes={vault.lifetimeReclaimedBytes}
@@ -344,6 +348,14 @@ export function App() {
                 refreshVault();
                 runScan();
               }}
+            />
+          )}
+
+          {activeTab === 'giants' && (
+            <HiddenGiantsView
+              giants={scan?.hiddenGiants ?? []}
+              macroMap={scan?.macroMap ?? []}
+              onRescan={runScan}
             />
           )}
 

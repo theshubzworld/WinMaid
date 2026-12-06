@@ -10,6 +10,7 @@ import type {
   DuplicateScanOptions,
   DuplicateScanResult,
   FullScanResult,
+  HiddenGiantItem,
   ProtectionSettings,
   RecycleBinStats,
   RelocateProgressEvent,
@@ -35,6 +36,10 @@ export interface CacheVaultApi {
       emptiedItems: number;
       remaining: RecycleBinStats;
     }>;
+    runGiantAction: (
+      actionType: HiddenGiantItem['actionType'],
+      targetPath?: string,
+    ) => Promise<{ launched: boolean; message: string }>;
     openPath: (targetPath: string) => Promise<boolean>;
     pickFolder: () => Promise<string | null>;
   };
@@ -96,6 +101,8 @@ const api: CacheVaultApi = {
     getDrives: () => ipcRenderer.invoke('system:drives'),
     getRecycleBin: () => ipcRenderer.invoke('system:recycle-bin'),
     emptyRecycleBin: () => ipcRenderer.invoke('system:empty-recycle-bin'),
+    runGiantAction: (actionType, targetPath) =>
+      ipcRenderer.invoke('system:run-giant-action', { actionType, targetPath }),
     openPath: (targetPath) => ipcRenderer.invoke('system:open-path', targetPath),
     pickFolder: () => ipcRenderer.invoke('system:pick-folder'),
   },
