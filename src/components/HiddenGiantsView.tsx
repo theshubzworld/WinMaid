@@ -18,13 +18,15 @@ import { formatBytes } from '../lib/format';
 interface HiddenGiantsViewProps {
   giants: HiddenGiantItem[];
   macroMap: MacroSegment[];
-  onRescan: () => void;
+  isRefreshing: boolean;
+  onRefreshGiants: () => void;
 }
 
 export const HiddenGiantsView: React.FC<HiddenGiantsViewProps> = ({
   giants,
   macroMap,
-  onRescan,
+  isRefreshing,
+  onRefreshGiants,
 }) => {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export const HiddenGiantsView: React.FC<HiddenGiantsViewProps> = ({
       const res = await window.cacheVault.system.runGiantAction(item.actionType, item.path);
       setStatusMsg(res.message);
       if (item.actionType === 'disable_hibernate' || item.actionType === 'enable_hibernate') {
-        setTimeout(() => onRescan(), 2500);
+        setTimeout(() => onRefreshGiants(), 2500);
       }
     } catch (err: unknown) {
       setErrorMsg(
@@ -73,10 +75,13 @@ export const HiddenGiantsView: React.FC<HiddenGiantsViewProps> = ({
         </div>
 
         <button
-          onClick={onRescan}
-          className="px-4 py-2 rounded-xl wm-card wm-hover border wm-border text-xs font-semibold wm-ink shrink-0 cursor-pointer"
+          onClick={onRefreshGiants}
+          disabled={isRefreshing}
+          className="px-4 py-2 rounded-xl wm-card wm-hover border wm-border text-xs font-semibold wm-ink shrink-0 cursor-pointer disabled:opacity-50 flex items-center gap-2"
+          title="Fast targeted refresh — only re-checks drives & Hidden Giants (skips AppData/Program Files)"
         >
-          Refresh Real Sizes
+          {isRefreshing && <Loader2 className="w-3.5 h-3.5 animate-spin" style={{ color: 'var(--accent)' }} />}
+          <span>{isRefreshing ? 'Refreshing Giants…' : 'Refresh Real Sizes'}</span>
         </button>
       </section>
 

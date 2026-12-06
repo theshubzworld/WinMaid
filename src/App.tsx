@@ -56,6 +56,7 @@ export function App() {
 
   const [isCleaning, setIsCleaning] = useState(false);
   const [isEmptyingBin, setIsEmptyingBin] = useState(false);
+  const [isRefreshingGiants, setIsRefreshingGiants] = useState(false);
   const [cleanProgress, setCleanProgress] = useState<CleanProgressEvent | null>(null);
   const [cleanModalResult, setCleanModalResult] = useState<CleanResult | null>(null);
 
@@ -90,15 +91,38 @@ export function App() {
     }
   }, []);
 
-  const runScan = useCallback(async () => {
+  const runScan = useCallback(async (quickRefresh = false) => {
     setIsScanning(true);
-    setScanProgress({ phase: 'drives', message: 'Starting daily inspection…', percent: 5 });
+    setScanProgress({
+      phase: 'drives',
+      message: quickRefresh ? 'Refreshing caches & drive space…' : 'Starting full daily inspection…',
+      percent: 5,
+    });
     try {
-      const result = await window.cacheVault.scan.runFull();
+      const result = await window.cacheVault.scan.runFull({ quickRefresh });
       setScan(result);
     } finally {
       setIsScanning(false);
       setScanProgress(null);
+    }
+  }, []);
+
+  const refreshGiantsOnly = useCallback(async () => {
+    setIsRefreshingGiants(true);
+    try {
+      const fresh = await window.cacheVault.scan.refreshGiants();
+      setScan((prev) =>
+        prev
+          ? {
+              ...prev,
+              drives: fresh.drives,
+              hiddenGiants: fresh.hiddenGiants,
+              macroMap: fresh.macroMap,
+            }
+          : prev,
+      );
+    } finally {
+      setIsRefreshingGiants(false);
     }
   }, []);
 
@@ -134,7 +158,7 @@ export function App() {
     try {
       const res = await window.cacheVault.clean.execute(targets, cleanMode);
       setCleanModalResult(res);
-      await Promise.all([refreshVault(), runScan()]);
+      await Promise.all([refreshVault(), runScan(true)]);
     } finally {
       setIsCleaning(false);
       setCleanProgress(null);
@@ -166,7 +190,20 @@ export function App() {
           },
         ],
       });
-      await Promise.all([refreshVault(), runScan()]);
+      const [freshBin] = await Promise.all([
+        window.cacheVault.scan.refreshBinAndDrives(),
+        refreshVault(),
+      ]);
+      setScan((prev) =>
+        prev
+          ? {
+              ...prev,
+              drives: freshBin.drives,
+              recycleBin: freshBin.recycleBin,
+              playbook: prev.playbook.filter((p) => p.id !== 'play-recycle-bin'),
+            }
+          : prev,
+      );
     } finally {
       setIsEmptyingBin(false);
     }
@@ -202,7 +239,7 @@ export function App() {
       protectPersonalFolders: next,
     });
     setVault(updated);
-    runScan();
+    runScan(true);
   };
 
   const handleLockSpecificPath = async (targetPath: string) => {
@@ -213,7 +250,7 @@ export function App() {
       protectedPaths: [...vault.protection.protectedPaths, targetPath],
     });
     setVault(updated);
-    runScan();
+    runScan(true);
   };
 
   const handleAddProtectedPath = async () => {
@@ -227,7 +264,7 @@ export function App() {
       protectedPaths: vault.protection.protectedPaths.filter((p) => p !== targetPath),
     });
     setVault(updated);
-    runScan();
+    runScan(true);
   };
 
   const sysDrive = scan?.drives.find((d) => d.isSystem) || scan?.drives[0];
@@ -243,7 +280,7 @@ export function App() {
         onChangeTheme={handleChangeTheme}
         isScanning={isScanning}
         isMaximized={isMaximized}
-        onRescan={runScan}
+        onRescan={() => runScan(false)}
       />
 
       {/* Live Sweeping Progress Banner with Stop */}
@@ -320,7 +357,7 @@ export function App() {
               onQuickRelocate={handleQuickRelocate}
               onEmptyRecycleBin={handleEmptyRecycleBin}
               onNavigate={setActiveTab}
-              onRescan={runScan}
+              onRescan={() => runScan(false)}
             />
           )}
 
@@ -346,7 +383,7 @@ export function App() {
               onClearPreselected={() => setPreselectedRelocate(null)}
               onRelocationChanged={() => {
                 refreshVault();
-                runScan();
+                runScan(true);
               }}
             />
           )}
@@ -355,7 +392,8 @@ export function App() {
             <HiddenGiantsView
               giants={scan?.hiddenGiants ?? []}
               macroMap={scan?.macroMap ?? []}
-              onRescan={runScan}
+              isRefreshing={isRefreshingGiants}
+              onRefreshGiants={refreshGiantsOnly}
             />
           )}
 
@@ -368,7 +406,7 @@ export function App() {
               onCleaned={(res) => {
                 setCleanModalResult(res);
                 refreshVault();
-                runScan();
+                runScan(true);
               }}
             />
           )}

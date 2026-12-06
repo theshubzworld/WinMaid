@@ -42,8 +42,8 @@ Legacy Windows cleaners push scareware and risky "registry fixes" while ignoring
 ## Download for Windows 10 / 11 (x64)
 
 Grab the latest release from **[GitHub Releases](https://github.com/theshubzworld/WinMaid/releases/latest)**:
-- **`WinMaid-Setup-1.1.0.exe`** — Standard Windows Installer (Desktop & Start Menu shortcuts, clean uninstaller)
-- **`WinMaid-1.1.0-Portable.exe`** — Standalone portable executable (zero install required)
+- **`WinMaid-Setup-1.1.1.exe`** — Standard Windows Installer (Desktop & Start Menu shortcuts, clean uninstaller)
+- **`WinMaid-1.1.1-Portable.exe`** — Standalone portable executable (zero install required)
 
 > **Unsigned Windows SmartScreen Note:** WinMaid is free, open-source, and currently unsigned. If Windows SmartScreen prompts *"Windows protected your PC"*, click **More info → Run anyway**, or inspect and build from source below.
 
@@ -56,7 +56,7 @@ git clone https://github.com/theshubzworld/WinMaid.git
 cd WinMaid
 npm install
 npm run dev          # Launch in development mode
-npm run dist:win     # Build WinMaid-Setup-1.1.0.exe & WinMaid-1.1.0-Portable.exe
+npm run dist:win     # Build WinMaid-Setup-1.1.1.exe & WinMaid-1.1.1-Portable.exe
 ```
 
 ---

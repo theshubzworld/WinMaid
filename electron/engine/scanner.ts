@@ -90,10 +90,38 @@ const SAFE_CACHE_FOLDER_HINTS = [
   'iconcache',
 ];
 
+let lastGiantsResult: Awaited<ReturnType<typeof inspectHiddenGiants>> | null = null;
+let lastAppDataTotalBytes = 0;
+
+export async function refreshHiddenGiantsOnly() {
+  const [drives, giantsResult] = await Promise.all([getDrivesInfo(), inspectHiddenGiants()]);
+  lastGiantsResult = giantsResult;
+  const sysDrive = drives.find((d) => d.isSystem) || drives[0];
+  const macroMap = await buildCDriveMacroMap({
+    sysDrive,
+    appDataTotalBytes: lastAppDataTotalBytes,
+    systemFilesBytes: giantsResult.systemFilesBytes,
+    vhdxBytes: giantsResult.vhdxBytes,
+    reuseStaticBuckets: true,
+  });
+  return {
+    drives,
+    hiddenGiants: giantsResult.items,
+    macroMap,
+  };
+}
+
+export async function refreshBinAndDrivesOnly() {
+  const [drives, recycleBin] = await Promise.all([getDrivesInfo(), getRecycleBinStats()]);
+  return { drives, recycleBin };
+}
+
 export async function runFullSystemScan(
   onProgress?: (ev: ScanProgressEvent) => void,
+  options?: { quickRefresh?: boolean },
 ): Promise<FullScanResult> {
   const startedAt = Date.now();
+  const quickRefresh = Boolean(options?.quickRefresh);
 
   onProgress?.({ phase: 'drives', message: 'Reading drive health, Recycle Bin & running apps...', percent: 5 });
   const [drives, recycleBin, runningProcs, installedApps, vaultState] = await Promise.all([
@@ -472,14 +500,19 @@ export async function runFullSystemScan(
   const recommendations: SmartRecommendation[] = [];
   const sysDrive = drives.find((d) => d.isSystem) || drives[0];
   const secondaryDrive = drives.find((d) => !d.isSystem && d.freeBytes > 20 * 1024 ** 3);
+  lastAppDataTotalBytes = appDataTotalBytes;
 
   // Inspect Windows Hidden Giants & Full C: Macro Breakdown
-  const giantsResult = await inspectHiddenGiants();
+  // On quickRefresh (after cache clean / offload), reuse in-session WinSxS & static C: buckets!
+  const giantsResult =
+    quickRefresh && lastGiantsResult ? lastGiantsResult : await inspectHiddenGiants();
+  lastGiantsResult = giantsResult;
   const macroMap = await buildCDriveMacroMap({
     sysDrive,
     appDataTotalBytes,
     systemFilesBytes: giantsResult.systemFilesBytes,
     vhdxBytes: giantsResult.vhdxBytes,
+    reuseStaticBuckets: quickRefresh,
   });
 
   // Build prioritized Smart Action Playbook (Top moves ranked by GB & safety)

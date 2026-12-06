@@ -5,7 +5,7 @@ export const BRAND = {
   name: 'WinMaid',
   shortTag: 'Daily Windows Storage Caretaker',
   tagline: 'Inspect daily. Tidy safely. Free C:.',
-  version: '1.1.0',
+  version: '1.1.1',
   appId: 'com.winmaid.studio',
   repo: 'theshubzworld/WinMaid',
   homepage: 'https://theshubzworld.github.io/WinMaid/',

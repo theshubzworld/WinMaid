@@ -24,7 +24,11 @@ import {
   relocateFolderToDrive,
   restoreRelocationToOrigin,
 } from './engine/relocator';
-import { runFullSystemScan } from './engine/scanner';
+import {
+  refreshBinAndDrivesOnly,
+  refreshHiddenGiantsOnly,
+  runFullSystemScan,
+} from './engine/scanner';
 import { loadVaultState, updateProtectionSettings } from './engine/vaultStore';
 
 let mainWindow: BrowserWindow | null = null;
@@ -183,10 +187,18 @@ ipcMain.handle('system:pick-folder', async () => {
   return res.filePaths[0];
 });
 
-ipcMain.handle('scan:full', async () => {
+ipcMain.handle('scan:full', async (_ev, options?: { quickRefresh?: boolean }) => {
   return runFullSystemScan((progress) => {
     mainWindow?.webContents.send('scan:progress', progress);
-  });
+  }, options);
+});
+
+ipcMain.handle('scan:refresh-giants', async () => {
+  return refreshHiddenGiantsOnly();
+});
+
+ipcMain.handle('scan:refresh-bin-drives', async () => {
+  return refreshBinAndDrivesOnly();
 });
 
 ipcMain.handle(

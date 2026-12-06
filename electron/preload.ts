@@ -11,6 +11,7 @@ import type {
   DuplicateScanResult,
   FullScanResult,
   HiddenGiantItem,
+  MacroSegment,
   ProtectionSettings,
   RecycleBinStats,
   RelocateProgressEvent,
@@ -44,7 +45,16 @@ export interface CacheVaultApi {
     pickFolder: () => Promise<string | null>;
   };
   scan: {
-    runFull: () => Promise<FullScanResult>;
+    runFull: (options?: { quickRefresh?: boolean }) => Promise<FullScanResult>;
+    refreshGiants: () => Promise<{
+      drives: DriveInfo[];
+      hiddenGiants: HiddenGiantItem[];
+      macroMap: MacroSegment[];
+    }>;
+    refreshBinAndDrives: () => Promise<{
+      drives: DriveInfo[];
+      recycleBin: RecycleBinStats;
+    }>;
     onProgress: (cb: (ev: ScanProgressEvent) => void) => () => void;
   };
   clean: {
@@ -107,7 +117,9 @@ const api: CacheVaultApi = {
     pickFolder: () => ipcRenderer.invoke('system:pick-folder'),
   },
   scan: {
-    runFull: () => ipcRenderer.invoke('scan:full'),
+    runFull: (options) => ipcRenderer.invoke('scan:full', options),
+    refreshGiants: () => ipcRenderer.invoke('scan:refresh-giants'),
+    refreshBinAndDrives: () => ipcRenderer.invoke('scan:refresh-bin-drives'),
     onProgress: (cb) => subscribe<ScanProgressEvent>('scan:progress', cb),
   },
   clean: {
